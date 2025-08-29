@@ -1,14 +1,12 @@
-#if !defined(_CONTROLWPS_H_)
-#define _CONTROLWPS_H_
+#pragma once
+
 #include <atlbase.h>
 #include <xstring>
 #include <vector>
 
-
 #include <comutil.h>
 #pragma comment(lib,"comsupp.lib")
-class CControlWPS  
-{
+class CControlWPS{
 public:
 	CControlWPS();
 	~CControlWPS();
@@ -52,5 +50,3 @@ private:
 	HRESULT Invoke0(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *pvarRet);
 	HRESULT InvokeN(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *varParams, int nParams, VARIANT *pvarRet);
 };
-
-#endif // !defined(_CONTROLWPS_H_)

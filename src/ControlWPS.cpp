@@ -2,26 +2,22 @@
 #include "ControlWPS.h"
 #include <io.h>
 
-#define CONSTSTRING_WPS_REG_KEY  L"Software\\Kingsoft\\Office\\6.0\\Common"
-#define CONSTSTRING_MICROSOFT_OFFICE_REG_KEY L"PowerPoint.Application\\CurVer"
+#define CONSTSTRING_WPS_REG_KEY "Software\\Kingsoft\\Office\\6.0\\Common"
+#define CONSTSTRING_MICROSOFT_OFFICE_REG_KEY "PowerPoint.Application\\CurVer"
 
-CControlWPS::CControlWPS() :
-m_pIDisp(NULL)
-{
+CControlWPS::CControlWPS() : m_pIDisp(NULL) {
 	CoInitialize(NULL);
 	::VariantInit(&varWorkbook);
 	::VariantInit(&varSheets);
 	::VariantInit(&varActiveSheet);
 }
 
-CControlWPS::~CControlWPS()
-{
+CControlWPS::~CControlWPS(){
 	CloseWPS();
 	CoUninitialize();
 }
 
-BOOL CControlWPS::OpenWPSWord(const std::wstring& File)
-{
+BOOL CControlWPS::OpenWPSWord(const std::wstring& File){
 	if (File.empty())
 		return FALSE;
 
@@ -52,8 +48,7 @@ BOOL CControlWPS::OpenWPSWord(const std::wstring& File)
 	return TRUE;
 }
 
-BOOL CControlWPS::getWPSWordText(std::wstring& strText)
-{
+BOOL CControlWPS::getWPSWordText(std::wstring& strText){
 	HRESULT hr;
 	VARIANT varRange = { 0 };
 	hr = GetProperty(varWorkbook.pdispVal, L"Range", &varRange);
@@ -70,8 +65,7 @@ BOOL CControlWPS::getWPSWordText(std::wstring& strText)
 	return TRUE;
 }
 
-BOOL CControlWPS::OpenWPSPPT(const std::wstring& File)
-{
+BOOL CControlWPS::OpenWPSPPT(const std::wstring& File){
 	if (File.empty())
 		return FALSE;
 	CLSID clsid;
@@ -106,8 +100,7 @@ BOOL CControlWPS::OpenWPSPPT(const std::wstring& File)
 		return FALSE;
 }
 
-BOOL CControlWPS::getWPSPPTText(std::wstring& strText)
-{
+BOOL CControlWPS::getWPSPPTText(std::wstring& strText){
 	strText = L"";
 	HRESULT hr;
 	VARIANT varCells = { 0 };
@@ -122,8 +115,7 @@ BOOL CControlWPS::getWPSPPTText(std::wstring& strText)
 		return FALSE;
 	
 	long count_slides = varCount.lVal;
-	for (long i = 1; i <= varCount.lVal; ++i)
-	{
+	for (long i = 1; i <= varCount.lVal; ++i){
 		// 获取Worksheet对象
 		VARIANT varWorksheet = { 0 };
 		CComVariant varItem[ 1 ];
@@ -176,8 +168,7 @@ BOOL CControlWPS::getWPSPPTText(std::wstring& strText)
 }
 
 // 启动WPS表格
-BOOL CControlWPS::OpenWPSExcel(const std::wstring& File)
-{
+BOOL CControlWPS::OpenWPSExcel(const std::wstring& File){
 	if (File.empty())
 		return FALSE;
 
@@ -249,13 +240,11 @@ BOOL CControlWPS::OpenWPSExcel(const std::wstring& File)
 	return TRUE;
 }
 
-BOOL CControlWPS::getWPSExcelText(std::wstring& strText)
-{
+BOOL CControlWPS::getWPSExcelText(std::wstring& strText){
 	strText = L"";
 	std::vector<std::wstring> SheetNames;
 	GetSheetNames(SheetNames);
-	for (auto&it:SheetNames)
-	{
+	for (auto&it:SheetNames){
 		OpenSheet(it);
 
 		__int64 rows;
@@ -296,14 +285,12 @@ BOOL CControlWPS::getWPSExcelText(std::wstring& strText)
 	return TRUE;
 }
 
-BOOL CControlWPS::OpenSheet(const std::wstring& Sheet)
-{
+BOOL CControlWPS::OpenSheet(const std::wstring& Sheet){
 	if(Sheet.empty()
 		|| varSheets.vt == 0) 
 		return FALSE;
 
-	for (long i = 0; i < m_SheetNames.size(); ++i)
-	{
+	for (long i = 0; i < m_SheetNames.size(); ++i){
 		if (m_SheetNames[i] == Sheet){
 			// 获取Worksheet对象
 			CComVariant varItem[1];
@@ -323,8 +310,7 @@ BOOL CControlWPS::OpenSheet(const std::wstring& Sheet)
 	return FALSE;
 }
 
-BOOL CControlWPS::getRowsAndColumn(__int64& rows, __int64& lolumn)
-{
+BOOL CControlWPS::getRowsAndColumn(__int64& rows, __int64& lolumn){
 	HRESULT hr;
 	VARIANT varCount = { 0 };
 	VARIANT varCells = { 0 };
@@ -343,8 +329,7 @@ BOOL CControlWPS::getRowsAndColumn(__int64& rows, __int64& lolumn)
 	return TRUE;
 }
 
-BOOL CControlWPS::ReadCell (std::wstring &CellValue, long column, long row)
-{
+BOOL CControlWPS::ReadCell (std::wstring &CellValue, long column, long row){
 	// 获取Cells对象
 	VARIANT varCells = {0};
 	CComVariant varRange[2];
@@ -355,7 +340,6 @@ BOOL CControlWPS::ReadCell (std::wstring &CellValue, long column, long row)
 	HRESULT hr = GetPropertyN(varActiveSheet.pdispVal, L"Cells", varRange,2,&varCells);
 	if(FAILED(hr)) 
 		return FALSE;
-
 	
 	// 获取Value对象  
 	VARIANT varValue = { 0 };
@@ -376,8 +360,7 @@ BOOL CControlWPS::ReadCell (std::wstring &CellValue, long column, long row)
 	return TRUE;
 }
 
-BOOL CControlWPS::WriteCell (const std::wstring& CellValue, long column, long row)
-{
+BOOL CControlWPS::WriteCell (const std::wstring& CellValue, long column, long row){
 	if(varActiveSheet.vt == 0
 	    || CellValue.empty()) 
 		return FALSE;
@@ -405,8 +388,7 @@ BOOL CControlWPS::WriteCell (const std::wstring& CellValue, long column, long ro
 	return TRUE;
 }
 
-BOOL CControlWPS::Commit()
-{
+BOOL CControlWPS::Commit(){
 	if(varWorkbook.vt == 0) 
 		return FALSE;
 
@@ -418,8 +400,7 @@ BOOL CControlWPS::Commit()
 }
 
 // 关闭WPS
-void CControlWPS::CloseWPS()
-{
+void CControlWPS::CloseWPS(){
 	// 首先调用WPS表格的Quit方法
 	Invoke0(m_pIDisp, L"Quit", NULL);
 	if(m_pIDisp != NULL)
@@ -430,8 +411,7 @@ void CControlWPS::CloseWPS()
 	}
 }
 
-std::wstring CControlWPS::ToFormat(const wchar_t* fmt, ...)
-{
+std::wstring CControlWPS::ToFormat(const wchar_t* fmt, ...){
 #define FORMAT_MSG_BUFFER_SIZE (204800)
 	wchar_t l_szBuffer[FORMAT_MSG_BUFFER_SIZE + 1] = { 0 };
 	va_list l_args;
@@ -443,18 +423,16 @@ std::wstring CControlWPS::ToFormat(const wchar_t* fmt, ...)
 	return l_strRet;
 }
 
-BOOL CControlWPS::IsInstallMicroSoftOffice()
-{
-	std::wstring path = GetRegValue(HKEY_CLASSES_ROOT, REG_SZ, CONSTSTRING_MICROSOFT_OFFICE_REG_KEY, L"");
+BOOL CControlWPS::IsInstallMicroSoftOffice(){
+	std::wstring path = GetRegValue(HKEY_CLASSES_ROOT, REG_SZ, CONSTSTRING_MICROSOFT_OFFICE_REG_KEY, "");
 	if (path == L"")
 		return FALSE;
 
 	return TRUE;
 }
 
-BOOL CControlWPS::IsInstallWPS()
-{
-	std::wstring path = GetRegValue(HKEY_CURRENT_USER, REG_SZ, CONSTSTRING_WPS_REG_KEY, L"InstallRoot");
+BOOL CControlWPS::IsInstallWPS(){
+	std::wstring path = GetRegValue(HKEY_CURRENT_USER, REG_SZ, CONSTSTRING_WPS_REG_KEY, "InstallRoot");
 	if (L"" != path){
 		path = path + L"\\office6\\wpp.exe";
 		USES_CONVERSION;
@@ -465,8 +443,7 @@ BOOL CControlWPS::IsInstallWPS()
 	return FALSE;
 }
 
-std::wstring CControlWPS::GetRegValue(HKEY hKeyType, DWORD dwType, LPCTSTR lpPath, LPCTSTR lpName)
-{
+std::wstring CControlWPS::GetRegValue(HKEY hKeyType, DWORD dwType, LPCTSTR lpPath, LPCTSTR lpName){
 	HKEY hKEY;
 	DWORD dataSize = MAX_PATH;
 	char data[MAX_PATH] = {0};
@@ -489,8 +466,7 @@ std::wstring CControlWPS::GetRegValue(HKEY hKeyType, DWORD dwType, LPCTSTR lpPat
 }
 
 // 执行没有参数的方法
-HRESULT CControlWPS::Invoke0(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *pvarRet)
-{
+HRESULT CControlWPS::Invoke0(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *pvarRet){
 	if(pDisp == NULL)
 		return E_FAIL;
 
@@ -507,8 +483,7 @@ HRESULT CControlWPS::Invoke0(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *pvar
 }
 
 // 执行含有N个参数的方法
-HRESULT CControlWPS::InvokeN(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *varParams, int nParams, VARIANT *pvarRet)
-{
+HRESULT CControlWPS::InvokeN(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *varParams, int nParams, VARIANT *pvarRet){
 	unsigned int uArgErr;  
 	EXCEPINFO ExcepInfo;
 
@@ -528,8 +503,7 @@ HRESULT CControlWPS::InvokeN(IDispatch *pDisp, LPCOLESTR lpszName, VARIANT *varP
 }
 
 // 获取属性值
-HRESULT CControlWPS::GetProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar)
-{
+HRESULT CControlWPS::GetProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar){
 	if(pDisp == NULL)
 		return E_FAIL;
 
@@ -542,8 +516,7 @@ HRESULT CControlWPS::GetProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar
 		&dispparams, pVar, NULL, NULL);
 }
 
-HRESULT CControlWPS::GetPropertyN(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *varParams, int nParams, VARIANT *pVar)
-{
+HRESULT CControlWPS::GetPropertyN(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *varParams, int nParams, VARIANT *pVar){
 	unsigned int uArgErr;  
 	EXCEPINFO ExcepInfo;
 
@@ -562,8 +535,7 @@ HRESULT CControlWPS::GetPropertyN(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *var
 }
 
 // 设置属性值
-HRESULT CControlWPS::PutProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar)
-{
+HRESULT CControlWPS::PutProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar){
 	if(pDisp == NULL)
 		return E_FAIL;
 
@@ -591,8 +563,7 @@ HRESULT CControlWPS::PutProperty(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *pVar
 	return hr;
 }
 
-HRESULT CControlWPS::PutPropertyN(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *varParams, int nParams, VARIANT *pVar)
-{
+HRESULT CControlWPS::PutPropertyN(IDispatch *pDisp, LPCOLESTR lpsz, VARIANT *varParams, int nParams, VARIANT *pVar){
 	if(pDisp == NULL)
 		return E_FAIL;
 
